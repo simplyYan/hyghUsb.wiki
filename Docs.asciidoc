@@ -1,0 +1,91 @@
+= hyghUsb Library Documentation
+
+:toc:
+
+== Introduction
+
+`hyghUsb` is a high-level USB interaction library for Go, built on top of the `gousb` package. It simplifies USB device management and provides an easy-to-use interface for various USB-related operations.
+
+== Installation
+
+Install `hyghUsb` using `go get`:
+
+```bash
+go get github.com/simplyYan/hyghUsb
+```
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"github.com/simplyYan/hyghUsb"
+)
+
+func main() {
+	// Create a new USB manager
+	usbManager, err := hyghUsb.NewUsbManager()
+	if err != nil {
+		log.Fatalf("Error creating USB manager: %v", err)
+	}
+	defer usbManager.Close()
+
+	// List all connected USB devices
+	devices, err := usbManager.ListDevices()
+	if err != nil {
+		log.Fatalf("Error listing USB devices: %v", err)
+	}
+
+	for _, device := range devices {
+		// Get information about each device
+		info, err := usbManager.GetDeviceInformation(device)
+		if err != nil {
+			log.Printf("Error getting device information: %v", err)
+			continue
+		}
+		fmt.Println("Device Information:", info)
+
+		// Add additional operations as needed, such as sending or receiving data.
+	}
+
+	// Example: Disable the first device (if it exists)
+	if len(devices) > 0 {
+		err := usbManager.DisableDevice(devices[0])
+		if err != nil {
+			log.Printf("Error disabling device: %v", err)
+		} else {
+			fmt.Println("Device disabled successfully.")
+		}
+	}
+}
+```
+```go
+// Example
+usbManager, err := hyghUsb.NewUsbManager()
+if err != nil {
+	log.Fatalf("Error creating USB manager: %v", err)
+}
+defer usbManager.Close()
+```
+```// Example
+devices, err := usbManager.ListDevices()
+if err != nil {
+	log.Fatalf("Error listing USB devices: %v", err)
+}
+```
+```go
+// Example
+err := usbManager.SendData(device, endpoint, data)
+if err != nil {
+	log.Printf("Error sending data: %v", err)
+}
+```
+
+```
+// Example
+receivedData, err := usbManager.ReceiveData(device, endpoint, size)
+if err != nil {
+	log.Printf("Error receiving data: %v", err)
+}
+```
